@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Lumora Admin</title>
+<style is:global>
+*{box-sizing:border-box}body{background:#0f172a;color:#fff;font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:20px}
+input,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:0;font-size:16px}
+button{background:#0284c7;color:#fff;cursor:pointer}button:disabled{opacity:.5}
+li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#1e293b;padding:8px 12px;border-radius:8px;margin:8px 0}
+li button{width:auto;background:#b91c1c;padding:8px 12px}ul{padding:0}
+</style>
+</head>
+<body>
+<h2>Lumora Admin</h2>
+<input id="email" type="email" placeholder="Gmail" autocomplete="username">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<button id="login">লগইন</button>
+<p id="msg" role="status"></p>
+<section id="panel" hidden>
+<input id="title" placeholder="ভিডিওর নাম">
+<input id="url" placeholder="YouTube / Google Drive / MP4 লিংক (https://)">
+<button id="add">ভিডিও যোগ করুন</button>
+<ul id="list"></ul>
+</section>
+<script is:inline>
+const $=id=>document.getElementById(id);let videos=[];
+async function api(data={}){
+  const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value,...data})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||r.status);return j;
+}
+async function load(data){videos=(await api(data)).videos;render()}
+function render(){$('list').replaceChildren(...videos.map(v=>{
+  const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
+  s.textContent=v.title;b.textContent='মুছুন';
+  b.onclick=()=>{if(confirm('মুছে ফেলবেন?'))save({action:'delete',id:v.id})};
+  li.append(s,b);return li}))}
+async function save(data){
+  $('add').disabled=true;$('msg').textContent='সেভ হচ্ছে...';
+  try{await load(data);$('msg').textContent='সেভ হয়েছে।';return true}
+  catch(e){$('msg').textContent='সেভ হয়নি: '+e.message}
+  finally{$('add').disabled=false}
+}
+$('login').onclick=async()=>{
+  try{await load();$('panel').hidden=false;$('msg').textContent='লগইন হয়েছে'}
+  catch(e){$('panel').hidden=true;$('msg').textContent='লগইন হয়নি: '+e.message}
+};
+$('add').onclick=async()=>{
+  const title=$('title').value.trim(),url=$('url').value.trim();
+  if(!title||!url.startsWith('https://'))return $('msg').textContent='নাম ও সঠিক https লিংক দিন।';
+  if(await save({action:'add',title,url})){$('title').value='';$('url').value=''}
+};
+</script>
+</body>
+</html>
