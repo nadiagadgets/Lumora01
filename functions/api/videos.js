@@ -2,23 +2,21 @@
 const reply = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
 async function db(env, query = '', options = {}) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) throw new Error('Supabase সেটিংস বাকি আছে');
-  const key = env.SUPABASE_SECRET_KEY;
+  const key = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!env.SUPABASE_URL || !key) throw new Error('Supabase সেটিংস বাকি আছে');
   const headers = { apikey: key, 'Content-Type': 'application/json' };
-  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`; // পুরনো service_role key
-  const r = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/videos${query}`, { ...options, headers });
+  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
+  const r = await fetch(`${env.SUPABASE_URL.replace(/\\/+$/, '')}/rest/v1/videos${query}`, { ...options, headers });
   if (!r.ok) throw new Error('Supabase error ' + r.status);
   return r;
 }
 const list = async env => (await db(env, '?select=id,title,url&order=id.desc')).json();
 
-// হোম পেজের জন্য
 export async function onRequestGet({ env }) {
   try { return reply(await list(env)); }
   catch (e) { return reply({ error: e.message }, 500); }
 }
 
-// অ্যাডমিন
 export async function onRequestPost({ request, env }) {
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = env;
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return reply({ error: 'Cloudflare-এ সেটিংস বাকি আছে' }, 500);
