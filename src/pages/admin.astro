@@ -1,56 +1,55 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Lumora Admin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lumora • Admin Dashboard</title>
 <style is:global>
-*{box-sizing:border-box}body{background:#0f172a;color:#fff;font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:20px}
-input,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:0;font-size:16px}
-button{background:#0284c7;color:#fff;cursor:pointer}button:disabled{opacity:.5}
-li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#1e293b;padding:8px 12px;border-radius:8px;margin:8px 0}
-li button{width:auto;background:#b91c1c;padding:8px 12px}ul{padding:0}
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#24324a;--muted:#94a3b8;--accent:#38bdf8;--red:#fb7185;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14243c 0,#080d18 55%);color:#e5edf8;font:15px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:auto;padding:26px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:grid;place-items:center;font-weight:900;color:#06111f}
+h1{font-size:22px;margin:0}small,.muted{color:var(--muted)}.panel{background:rgba(17,26,43,.94);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 12px 35px #0002}
+h2{font-size:18px;margin:0 0 15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin-bottom:12px}label{display:block;color:#b9c8db;font-size:13px;margin-bottom:7px}
+input{width:100%;background:#080f1d;border:1px solid #2a3a54;color:#fff;padding:13px 14px;border-radius:10px;font:inherit;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #38bdf822}
+button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white}
+button:disabled{opacity:.55;cursor:wait}.btn-secondary{background:#25334a}.btn-danger{background:#7f1d35;color:#fecdd3}.btn-logout{background:transparent;border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{width:auto}.notice{margin:12px 0;color:var(--muted);min-height:24px}.notice.error{color:#fda4af}.notice.ok{color:#6ee7b7}
+.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;background:#0a1322}.stats strong{font-size:24px;color:#7dd3fc}
+.video{display:flex;justify-content:space-between;gap:15px;align-items:center;border:1px solid var(--line);background:#0a1322;padding:14px;border-radius:12px;margin:10px 0}
+.video h3{font-size:15px;margin:0 0 4px;overflow-wrap:anywhere}.video a{font-size:13px;color:#7dd3fc;overflow-wrap:anywhere}.video-actions{display:flex;gap:8px;flex-shrink:0}.video-actions button{padding:8px 10px;font-size:13px}
+#panel[hidden],#loginPanel[hidden]{display:none!important}.empty{text-align:center;padding:35px;color:var(--muted)}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:17px}.video{align-items:flex-start;flex-direction:column}.video-actions{width:100%}.video-actions button{flex:1}}
 </style>
 </head>
 <body>
-<h2>Lumora Admin</h2>
-<input id="email" type="email" placeholder="Gmail" autocomplete="username">
-<input id="password" type="password" placeholder="পাসওয়ার্ড">
-<button id="login">লগইন</button>
-<p id="msg" role="status"></p>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="logo">L</div><div><h1>Lumora Admin</h1><small>ভিডিও লাইব্রেরি পরিচালনা</small></div></div><button id="logout" class="btn-logout" hidden>লগ আউট</button></header>
+<section class="panel" id="loginPanel"><h2>অ্যাডমিন লগইন</h2><p class="muted">আপনার অনুমোদিত অ্যাডমিন ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p>
+<div class="grid"><div class="field"><label for="email">অ্যাডমিন ইমেইল</label><input id="email" type="email" placeholder="admin@example.com" autocomplete="username"></div><div class="field"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"></div></div>
+<button id="login">লগইন করুন</button><p id="loginMsg" class="notice" role="status"></p></section>
 <section id="panel" hidden>
-<input id="title" placeholder="ভিডিওর নাম">
-<input id="url" placeholder="YouTube / Google Drive / MP4 লিংক (https://)">
-<button id="add">ভিডিও যোগ করুন</button>
-<ul id="list"></ul>
+<div class="stats"><div><small>লাইব্রেরিতে মোট ভিডিও</small><br><strong id="count">0</strong></div><small>Supabase ডেটাবেস</small></div>
+<section class="panel"><h2>নতুন ভিডিও যোগ করুন</h2><div class="grid"><div class="field"><label for="title">ভিডিওর নাম</label><input id="title" maxlength="160" placeholder="ভিডিওর শিরোনাম"></div><div class="field"><label for="url">ভিডিও URL</label><input id="url" type="url" placeholder="https://..." inputmode="url"></div></div><div class="actions"><button id="add">ভিডিও যোগ করুন</button><button id="refresh" class="btn-secondary">রিফ্রেশ</button></div><p id="msg" class="notice" role="status"></p></section>
+<section class="panel"><h2>ভিডিও ম্যানেজমেন্ট</h2><div class="field"><label for="filter">তালিকা খুঁজুন</label><input id="filter" placeholder="ভিডিওর নাম লিখুন…"></div><div id="list"><div class="empty">ভিডিও লোড হচ্ছে…</div></div></section>
 </section>
+</main>
 <script is:inline>
-const $=id=>document.getElementById(id);let videos=[];
-async function api(data={}){
-  const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value,...data})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||r.status);return j;
-}
-async function load(data){videos=(await api(data)).videos;render()}
-function render(){$('list').replaceChildren(...videos.map(v=>{
-  const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
-  s.textContent=v.title;b.textContent='মুছুন';
-  b.onclick=()=>{if(confirm('মুছে ফেলবেন?'))save({action:'delete',id:v.id})};
-  li.append(s,b);return li}))}
-async function save(data){
-  $('add').disabled=true;$('msg').textContent='সেভ হচ্ছে...';
-  try{await load(data);$('msg').textContent='সেভ হয়েছে।';return true}
-  catch(e){$('msg').textContent='সেভ হয়নি: '+e.message}
-  finally{$('add').disabled=false}
-}
-$('login').onclick=async()=>{
-  try{await load();$('panel').hidden=false;$('msg').textContent='লগইন হয়েছে'}
-  catch(e){$('panel').hidden=true;$('msg').textContent='লগইন হয়নি: '+e.message}
-};
-$('add').onclick=async()=>{
-  const title=$('title').value.trim(),url=$('url').value.trim();
-  if(!title||!url.startsWith('https://'))return $('msg').textContent='নাম ও সঠিক https লিংক দিন।';
-  if(await save({action:'add',title,url})){$('title').value='';$('url').value=''}
-};
+const $=id=>document.getElementById(id);let videos=[],loggedIn=false;
+function credentials(){return {email:$('email').value.trim(),password:$('password').value}}
+async function api(data={}){const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credentials(),...data})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'সার্ভার ত্রুটি ('+r.status+')');return j}
+function render(){const q=$('filter').value.trim().toLowerCase(),items=videos.filter(v=>v.title.toLowerCase().includes(q));$('count').textContent=videos.length;$('list').replaceChildren();if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent=q?'মিল পাওয়া যায়নি।':'এখনও কোনো ভিডিও যোগ করা হয়নি।';$('list').append(e);return}for(const v of items){const card=document.createElement('article'),info=document.createElement('div'),h=document.createElement('h3'),a=document.createElement('a'),actions=document.createElement('div'),open=document.createElement('button'),del=document.createElement('button');card.className='video';info.style.minWidth='0';h.textContent=v.title;a.textContent=v.url;a.href=v.url;a.target='_blank';a.rel='noopener noreferrer';actions.className='video-actions';open.textContent='দেখুন';open.onclick=()=>window.open(v.url,'_blank','noopener,noreferrer');del.textContent='মুছুন';del.className='btn-danger';del.onclick=()=>removeVideo(v);info.append(h,a);actions.append(open,del);card.append(info,actions);$('list').append(card)}}
+async function refresh(){const j=await api();videos=j.videos||[];render()}
+function status(el,text,type=''){el.textContent=text;el.className='notice '+type}
+$('login').onclick=async()=>{const b=$('login');b.disabled=true;status($('loginMsg'),'লগইন যাচাই হচ্ছে…');try{await refresh();loggedIn=true;$('loginPanel').hidden=true;$('panel').hidden=false;$('logout').hidden=false;status($('msg'),'ডেটাবেস থেকে ভিডিও লোড হয়েছে।','ok')}catch(e){status($('loginMsg'),'লগইন ব্যর্থ: '+e.message,'error')}finally{b.disabled=false}};
+$('add').onclick=async()=>{const title=$('title').value.trim(),url=$('url').value.trim();if(!title||title.length>160)return status($('msg'),'ভিডিওর নাম ১–১৬০ অক্ষরের মধ্যে দিন।','error');try{const parsed=new URL(url);if(parsed.protocol!=='https:')throw Error('');}catch{return status($('msg'),'একটি সঠিক HTTPS ভিডিও লিংক দিন।','error')}const b=$('add');b.disabled=true;status($('msg'),'ভিডিও যোগ হচ্ছে…');try{await refreshAfter({action:'add',title,url});$('title').value='';$('url').value='';status($('msg'),'ভিডিও সফলভাবে যোগ হয়েছে।','ok')}catch(e){status($('msg'),'যোগ করা যায়নি: '+e.message,'error')}finally{b.disabled=false}};
+async function refreshAfter(data){const j=await api(data);videos=j.videos||[];render()}
+async function removeVideo(v){if(!confirm('“'+v.title+'” ভিডিওটি মুছে ফেলবেন?'))return;status($('msg'),'মুছে ফেলা হচ্ছে…');try{await refreshAfter({action:'delete',id:Number(v.id)});status($('msg'),'ভিডিও মুছে ফেলা হয়েছে।','ok')}catch(e){status($('msg'),'মুছতে ব্যর্থ: '+e.message,'error')}}
+$('refresh').onclick=async()=>{const b=$('refresh');b.disabled=true;status($('msg'),'তালিকা আপডেট হচ্ছে…');try{await refresh();status($('msg'),'তালিকা আপডেট হয়েছে।','ok')}catch(e){status($('msg'),'আপডেট ব্যর্থ: '+e.message,'error')}finally{b.disabled=false}};
+$('filter').oninput=render;$('logout').onclick=()=>{loggedIn=false;videos=[];$('panel').hidden=true;$('loginPanel').hidden=false;$('logout').hidden=true;$('password').value='';$('email').value='';status($('loginMsg'),'লগ আউট হয়েছে।')};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('login').click()});
 </script>
 </body>
 </html>
