@@ -5,8 +5,8 @@ async function db(env, query = '', options = {}) {
   const key = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!env.SUPABASE_URL || !key) throw new Error('Supabase সেটিংস বাকি আছে');
   const headers = { apikey: key, 'Content-Type': 'application/json' };
-  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
-  const r = await fetch(`${env.SUPABASE_URL.replace(/\\/+$/, '')}/rest/v1/videos${query}`, { ...options, headers });
+  if (key.startsWith('eyJ')) headers.Authorization = \`Bearer \${key}\`;
+  const r = await fetch(\`\${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/videos\${query}\`, { ...options, headers });
   if (!r.ok) throw new Error('Supabase error ' + r.status);
   return r;
 }
@@ -32,7 +32,7 @@ export async function onRequestPost({ request, env }) {
       await db(env, '', { method: 'POST', body: JSON.stringify({ title, url }) });
     } else if (body.action === 'delete') {
       if (!Number.isSafeInteger(body.id)) return reply({ error: 'ভুল তথ্য' }, 400);
-      await db(env, `?id=eq.${body.id}`, { method: 'DELETE' });
+      await db(env, \`?id=eq.\${body.id}\`, { method: 'DELETE' });
     }
     return reply({ videos: await list(env) });
   } catch (e) { return reply({ error: e.message }, 502); }
