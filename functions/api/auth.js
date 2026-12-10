@@ -6,7 +6,8 @@ export async function onRequestPost({ request, env }) {
   const email = String(body?.email || '').trim();
   const password = String(body?.password || '');
   if (!email || !password) return reply({ error: 'ইমেইল ও পাসওয়ার্ড দিন।' }, 400);
-  const r = await fetch(env.SUPABASE_URL.replace(/\\/+$/, '') + '/auth/v1/token?grant_type=password', {
+  const base = env.SUPABASE_URL.endsWith('/') ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL;
+  const r = await fetch(base + '/auth/v1/token?grant_type=password', {
     method: 'POST',
     headers: { apikey: env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password })
