@@ -28,6 +28,7 @@ export async function onRequestPost({ request, env }) {
   if (!await verifyAdmin(request, env)) return reply({ error: 'Admin Auth সেশন বৈধ নয়। আবার লগইন করুন।' }, 401);
   const body = await request.json().catch(() => null);
   try {
+    if (body?.action === 'list') return reply({ videos: await list(env) });
     if (body?.action === 'add') {
       const title = String(body.title || '').trim(), url = String(body.url || '').trim();
       if (!title || title.length > 160 || !url.startsWith('https://')) return reply({ error: 'নাম ও সঠিক HTTPS লিংক দিন' }, 400);
