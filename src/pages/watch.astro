@@ -4,20 +4,31 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lumora ভিডিও</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{background:#0f1726;color:#fff;font-family:Roboto,system-ui,sans-serif}
-header{height:65px;padding:0 22px;display:flex;align-items:center;background:#182234}header a{color:#38bdf8;font-size:25px;font-weight:700;text-decoration:none}
-main{max-width:1050px;margin:auto;padding:18px 16px 50px}
-.ad{min-height:90px;background:#182234;border:1px dashed #526176;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9ba9bf;text-align:center;margin:12px 0 20px;padding:15px}
-.player{width:100%;aspect-ratio:16/9;background:#000;border:0;display:block}
-h1{font-size:23px;margin:15px 0 12px}.sub{color:#a8b3c7;font-size:14px;margin-bottom:20px}
-h2{font-size:19px;margin:25px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.card{background:#1e293b;border:0;border-radius:10px;overflow:hidden;color:white;text-align:left;cursor:pointer}.thumb{aspect-ratio:16/9;background:#334155;display:grid;place-items:center;font-size:30px}.card h3{padding:12px;font-size:15px}
-.err{padding:40px;text-align:center;color:#b7c4d8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0806;color:#f8f5f2;font-family:Arial,"Noto Sans Bengali",system-ui,sans-serif}
+header{height:70px;background:#100b08;display:flex;align-items:center;padding:0 22px;border-bottom:1px solid #21150f}
+header a{color:#ff9d32;text-decoration:none;font-size:30px;font-weight:800;display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:50%;background:#ff9d32;color:#120a04;display:grid;place-items:center;font-size:22px}
+main{max-width:1050px;margin:0 auto;padding:0 0 50px}
+.player-wrap{width:100%;background:#000;aspect-ratio:16/9;overflow:hidden}
+.player{display:block;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.details{padding:25px 24px 35px}
+h1{font-size:clamp(23px,4vw,34px);line-height:1.4;font-weight:750;margin:0 0 16px}
+.date{color:#a49b94;font-size:16px;margin-bottom:32px}
+.back{color:#a49b94;text-decoration:none;font-size:18px;display:inline-flex;gap:12px;align-items:center}
+.back:hover{color:#ff9d32}
+.ad{margin:20px 16px;min-height:90px;border:1px dashed #47372a;background:#17100c;color:#9b8d80;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;font-size:13px}
+h2{font-size:20px;margin:26px 18px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px;padding:0 18px}
+.card{background:#1b1511;border:1px solid #2b211b;border-radius:10px;overflow:hidden;color:#fff;text-align:left;cursor:pointer;padding:0}
+.thumb{aspect-ratio:16/9;background:#211812 center/cover;display:grid;place-items:center;color:#ff9d32;font-size:30px}
+.card h3{padding:12px;font-size:15px;line-height:1.4}
+.err{padding:45px 20px;text-align:center;color:#b7a99d}
+@media(min-width:700px){main{padding-top:18px}.player-wrap{border-radius:12px}.details{padding:25px 0 35px}.ad{margin-left:0;margin-right:0}}
 </style>
 </head>
-<body><header><a href="/">Lumora</a></header><main>
-<div class="ad">Advertisement<br>বিজ্ঞাপনের জায়গা</div>
-<div id="content"><div class="err">ভিডিও লোড হচ্ছে…</div></div>
+<body><header><a href="/"><span class="logo">▶</span><span>Lumora</span></a></header>
+<main><div id="content"><div class="err">ভিডিও লোড হচ্ছে…</div></div>
 <div class="ad">Advertisement<br>বিজ্ঞাপনের জায়গা</div>
 <h2>আরও ভিডিও</h2><div class="grid" id="related"></div>
 </main>
@@ -26,7 +37,7 @@ const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).
 const yt=u=>(u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)||[])[1];
 const drive=u=>u.includes('drive.google.com')&&(u.match(/(?:\/d\/|[?&]id=)([\w-]+)/)||[])[1];
 const tg=u=>{const m=u.match(/^https:\/\/t\.me\/(?:s\/)?(?!c\/)([A-Za-z0-9_]+)\/(\d+)/);return m&&'https://t.me/'+m[1]+'/'+m[2]+'?embed=1&mode=tme&dark=1'};
-function player(v){let e;if(yt(v.url)||drive(v.url)||tg(v.url)){e=document.createElement('iframe');e.className='player';e.allow='autoplay; fullscreen; picture-in-picture';e.allowFullscreen=true;e.src=yt(v.url)?'https://www.youtube.com/embed/'+yt(v.url):drive(v.url)?'https://drive.google.com/file/d/'+drive(v.url)+'/preview':tg(v.url)}else{e=document.createElement('video');e.className='player';e.controls=true;e.autoplay=false;e.src=v.url}return e}
-function card(v){let b=document.createElement('button');b.className='card';let t=document.createElement('div');t.className='thumb';if(yt(v.url))t.style.backgroundImage='url(https://i.ytimg.com/vi/'+yt(v.url)+'/hqdefault.jpg)';t.textContent=yt(v.url)?'':'▶';let h=document.createElement('h3');h.textContent=v.title;b.append(t,h);b.onclick=()=>location.href='/watch?id='+encodeURIComponent(v.id);return b}
-fetch('/api/videos',{cache:'no-store'}).then(r=>r.json()).then(vs=>{let v=vs.find(x=>String(x.id)===String(id));if(!v){$('content').innerHTML='<div class="err">ভিডিও পাওয়া যায়নি। <a href="/">হোমে ফিরুন</a></div>';return}document.title=v.title+' - Lumora';let h=document.createElement('h1');h.textContent=v.title;let s=document.createElement('div');s.className='sub';s.textContent='Lumora • ভিডিও দেখুন';$('content').replaceChildren(player(v),h,s);$('related').replaceChildren(...vs.filter(x=>String(x.id)!==String(id)).slice(0,12).map(card))}).catch(()=>$('content').innerHTML='<div class="err">ভিডিও লোড হয়নি। পেজ রিফ্রেশ করুন।</div>');
+function player(v){let e;if(yt(v.url)||drive(v.url)||tg(v.url)){e=document.createElement('iframe');e.className='player';e.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';e.allowFullscreen=true;e.src=yt(v.url)?'https://www.youtube-nocookie.com/embed/'+yt(v.url)+'?rel=0':drive(v.url)?'https://drive.google.com/file/d/'+drive(v.url)+'/preview':tg(v.url)}else{e=document.createElement('video');e.className='player';e.controls=true;e.playsInline=true;e.preload='metadata';e.setAttribute('controlsList','nodownload');e.src=v.url;e.onerror=()=>{const msg=document.createElement('div');msg.className='err';msg.textContent='এই ভিডিওটি সরাসরি প্লে হচ্ছে না। ভিডিও URL বা হোস্টিং সোর্স পরীক্ষা করুন।';e.replaceWith(msg)}}return e}
+function card(v){let b=document.createElement('button');b.className='card';let t=document.createElement('div');t.className='thumb';if(yt(v.url)){t.style.backgroundImage='url(https://i.ytimg.com/vi/'+yt(v.url)+'/hqdefault.jpg)';t.textContent=''}else t.textContent='▶';let h=document.createElement('h3');h.textContent=v.title;b.append(t,h);b.onclick=()=>location.href='/watch/?id='+encodeURIComponent(v.id);return b}
+fetch('/api/videos',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(vs=>{let v=vs.find(x=>String(x.id)===String(id));if(!v){$('content').innerHTML='<div class="err">ভিডিও পাওয়া যায়নি। <a href="/">হোমে ফিরুন</a></div>';return}document.title=v.title+' - Lumora';let wrap=document.createElement('div');wrap.className='player-wrap';wrap.append(player(v));let details=document.createElement('section');details.className='details';let h=document.createElement('h1');h.textContent=v.title;let d=document.createElement('div');d.className='date';d.textContent=new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric'}).format(new Date());let a=document.createElement('a');a.className='back';a.href='/';a.textContent='←  সব ভিডিও';details.append(h,d,a);$('content').replaceChildren(wrap,details);$('related').replaceChildren(...vs.filter(x=>String(x.id)!==String(id)).slice(0,12).map(card))}).catch(()=>$('content').innerHTML='<div class="err">ভিডিও লোড হয়নি। পেজ রিফ্রেশ করুন।</div>');
 </script></body></html>
